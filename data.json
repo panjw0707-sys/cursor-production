@@ -1,0 +1,8 @@
+{
+  "botStatus": "Grok Bot 运行中",
+  "pipeline": [
+    {"title": "示例新闻视频", "status": "pending"}
+  ],
+  "tasks": ["设置看板", "连接设备同步"],
+  "notes": "全局看板数据存储在 GitHub data.json"
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全局工作看板</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #1a1a1a; color: #e0e0e0; padding: 20px; font-size: 18px; }
+h1 { text-align: center; margin-bottom: 20px; color: #fff; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: #2a2a2a; border-radius: 12px; padding: 16px; border: 1px solid #444; }
+.card h2 { font-size: 20px; margin-bottom: 10px; color: #4fc3f7; }
+ul { list-style: none; }
+li { padding: 6px 0; border-bottom: 1px solid #333; display: flex; justify-content: space-between; }
+.status { padding: 2px 8px; border-radius: 4px; font-size: 14px; }
+.pending { background: #ff9800; color: #000; }
+.processing { background: #2196f3; color: #fff; }
+.verifying { background: #9c27b0; color: #fff; }
+.done { background: #4caf50; color: #fff; }
+button { background: #4fc3f7; color: #000; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; margin: 4px 0; }
+input, textarea, select { width: 100%; padding: 6px; margin: 4px 0; background: #333; color: #fff; border: 1px solid #555; border-radius: 4px; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>全局工作看板</h1>
+<p style="text-align:center;margin-bottom:16px;font-size:14px;color:#aaa;">数据来源: GitHub panjw0707-sys/cursor-production</p>
+<div class="grid">
+  <div class="card">
+    <h2>Grok Bot 状态</h2>
+    <div id="bot"></div>
+  </div>
+  <div class="card">
+    <h2>内容流水线</h2>
+    <ul id="pipeline"></ul>
+  </div>
+  <div class="card">
+    <h2>今日任务</h2>
+    <ul id="tasks"></ul>
+  </div>
+  <div class="card">
+    <h2>笔记</h2>
+    <div id="notes" style="white-space:pre-wrap;"></div>
+  </div>
+</div>
+<button onclick="loadData()">刷新数据</button>
+<button onclick="exportData()">导出当前数据 (JSON)</button>
+
+<script>
+const RAW_URL = 'https://raw.githubusercontent.com/panjw0707-sys/cursor-production/main/data.json';
+
+async function loadData() {
+  try {
+    const res = await fetch(RAW_URL + '?t=' + Date.now());
+    const data = await res.json();
+    document.getElementById('bot').textContent = data.botStatus || '无';
+    const pipe = document.getElementById('pipeline');
+    pipe.innerHTML = (data.pipeline || []).map(item => 
+      `<li><span>${item.title}</span><span class="status ${item.status}">${item.status}</span></li>`
+    ).join('') || '<li>暂无</li>';
+    const tasks = document.getElementById('tasks');
+    tasks.innerHTML = (data.tasks || []).map(t => `<li>${t}</li>`).join('') || '<li>暂无</li>';
+    document.getElementById('notes').textContent = data.notes || '';
+  } catch (e) {
+    document.getElementById('bot').textContent = '加载失败，请检查仓库是否公开及 data.json 存在';
+  }
+}
+
+function exportData() {
+  alert('请在本地编辑后通过 Git 推送更新 data.json，或使用 Cursor 修改仓库文件。');
+}
+
+loadData();
+</script>
+</body>
+</html>
